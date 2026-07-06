@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campamento Internacional de Música 2026 · Agenda</title>
+<style>
+  :root{
+    --bg:#2b3040;
+    --bg-deep:#232838;
+    --card:#343a4e;
+    --card-2:#3c4359;
+    --ink:#eef0f5;
+    --ink-dim:#aab2c5;
+    --accent:#e8a33d;
+    --accent-soft:rgba(232,163,61,.14);
+    --bass:#7fb8a4;
+    --bass-soft:rgba(127,184,164,.14);
+    --warn:#e07856;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);
+    min-height:100vh;padding-bottom:40px;
+  }
+  header{
+    background:linear-gradient(180deg,var(--bg-deep),var(--bg));
+    padding:22px 18px 14px;text-align:center;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  header h1{font-size:1.15rem;letter-spacing:.3px;color:var(--accent);font-weight:700}
+  header p{font-size:.85rem;color:var(--ink-dim);margin-top:4px}
+
+  /* ── Partituras (siempre visible) ── */
+  .scores{
+    display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    padding:12px 14px 4px;
+  }
+  .scores a{
+    display:flex;align-items:center;gap:8px;
+    background:var(--accent);color:#26221a;text-decoration:none;
+    font-weight:700;font-size:.85rem;
+    padding:10px 16px;border-radius:999px;
+    box-shadow:0 3px 10px rgba(0,0,0,.3);
+  }
+  .scores a.alt{background:var(--bass);color:#1d2a26}
+  .scores a:active{transform:scale(.97)}
+
+  /* ── Tabs de días ── */
+  .tabs{
+    display:flex;gap:6px;overflow-x:auto;
+    padding:14px 14px 6px;scrollbar-width:none;
+    position:sticky;top:0;background:var(--bg);z-index:10;
+    -webkit-overflow-scrolling:touch;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto;border:1px solid rgba(255,255,255,.12);
+    background:transparent;color:var(--ink-dim);
+    border-radius:10px;padding:8px 13px;font-size:.85rem;font-weight:600;
+    cursor:pointer;line-height:1.2;text-align:center;
+  }
+  .tab small{display:block;font-size:.68rem;font-weight:400}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#26221a}
+  .tab.today:not(.active){border-color:var(--accent);color:var(--accent)}
+
+  main{max-width:640px;margin:0 auto;padding:8px 14px}
+  .day{display:none;animation:fade .18s ease}
+  .day.visible{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .day h2{
+    font-size:1rem;color:var(--accent);margin:12px 2px 10px;
+    text-transform:uppercase;letter-spacing:1px;
+  }
+
+  /* ── Bloques de evento ── */
+  .ev{
+    background:var(--card);border-radius:var(--radius);
+    padding:13px 14px;margin-bottom:10px;
+    border-left:4px solid rgba(255,255,255,.15);
+  }
+  .ev .time{
+    font-size:.78rem;font-weight:700;color:var(--accent);
+    letter-spacing:.5px;
+  }
+  .ev h3{font-size:.95rem;margin-top:3px;font-weight:700}
+  .ev .who{font-size:.8rem;color:var(--ink-dim);margin-top:2px}
+  .ev .desc{font-size:.82rem;color:var(--ink-dim);margin-top:6px;line-height:1.45}
+  .ev .place{font-size:.75rem;color:var(--ink-dim);margin-top:6px;opacity:.85}
+
+  .ev.bass{
+    background:linear-gradient(135deg,var(--card),var(--bass-soft));
+    border-left-color:var(--bass);
+  }
+  .ev.bass .time{color:var(--bass)}
+  .badge{
+    display:inline-block;font-size:.66rem;font-weight:800;
+    letter-spacing:.8px;text-transform:uppercase;
+    background:var(--bass);color:#1d2a26;
+    border-radius:5px;padding:2px 7px;margin-left:6px;vertical-align:2px;
+  }
+  .badge.orq{background:var(--accent);color:#26221a}
+
+  .ev.highlight{
+    background:linear-gradient(135deg,var(--card),var(--accent-soft));
+    border-left-color:var(--accent);
+  }
+
+  /* talleres con opciones */
+  .opt{
+    background:var(--card-2);border-radius:9px;
+    padding:9px 11px;margin-top:8px;
+  }
+  .opt b{font-size:.85rem;display:block}
+  .opt span{font-size:.76rem;color:var(--ink-dim)}
+  .opt-label{font-size:.72rem;color:var(--ink-dim);margin-top:8px;font-style:italic}
+
+  .clash{
+    display:flex;gap:7px;align-items:flex-start;
+    font-size:.76rem;color:var(--warn);
+    margin-top:8px;line-height:1.4;
+  }
+  .clash::before{content:"⚠";flex:0 0 auto}
+
+  /* concierto */
+  .concert{
+    background:linear-gradient(135deg,#3a3040,var(--accent-soft));
+    border-left-color:var(--accent);text-align:center;padding:20px 14px;
+  }
+  .concert h3{font-size:1.15rem;color:var(--accent)}
+
+  .program{
+    background:var(--card);border-radius:var(--radius);
+    padding:14px;margin:14px 0;
+  }
+  .program h4{font-size:.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .program li{list-style:none;font-size:.85rem;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .program li:last-child{border-bottom:none}
+  .program li span{display:block;font-size:.74rem;color:var(--ink-dim)}
+
+  footer{
+    text-align:center;font-size:.72rem;color:var(--ink-dim);
+    margin-top:26px;opacity:.7;padding:0 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎻 Campamento Internacional de Música 2026</h1>
+  <p>Agenda de Andrés · Contrabajo · La Paz, 6–11 de julio</p>
+</header>
+
+<div class="scores">
+  <a href="https://drive.google.com/drive/folders/1KHOq2hBADXJ7SXwC7vfAp8vtVQrvQiNF?usp=share_link" target="_blank">🎼 Partituras · Orquesta</a>
+  <a class="alt" href="https://mail.google.com/mail/u/1/#inbox/FMfcgzQgMgLcJbnltBsKSPQSZtGJhWJK" target="_blank">🎶 Cuarteto de contrabajos</a>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="tab" data-day="d6">Lun<small>6 jul</small></button>
+  <button class="tab" data-day="d7">Mar<small>7 jul</small></button>
+  <button class="tab" data-day="d8">Mié<small>8 jul</small></button>
+  <button class="tab" data-day="d9">Jue<small>9 jul</small></button>
+  <button class="tab" data-day="d10">Vie<small>10 jul</small></button>
+  <button class="tab" data-day="d11">Sáb<small>11 jul</small></button>
+</nav>
+
+<main>
+
+<!-- ═══════════ LUNES 6 ═══════════ -->
+<section class="day" id="d6">
+  <h2>Lunes 6 de julio</h2>
+
+  <div class="ev">
+    <div class="time">9:00 – 10:45 · Conferencia</div>
+    <h3>Estudios musicales en el exterior</h3>
+    <div class="who">Requisitos, modalidades, becas · Un maestro de cada país</div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+  </div>
+
+  <div class="ev bass">
+    <div class="time">10:30 – 11:15</div>
+    <h3>Clase magistral de contrabajo <span class="badge">Contrabajo</span></h3>
+    <div class="clash">Solapa el final de la conferencia (hasta 10:45) y el inicio de los talleres (11:00).</div>
+  </div>
+
+  <div class="ev bass">
+    <div class="time">11:15 – 12:00</div>
+    <h3>Música de cámara — cuarteto de contrabajos <span class="badge">Cuarteto</span></h3>
+    <div class="clash">Coincide con parte de los talleres (11:00–12:45).</div>
+  </div>
+
+  <div class="ev">
+    <div class="time">11:00 – 12:45 · Talleres (elige uno)</div>
+    <div class="opt"><b>Cómo ganarte la vida como pianista</b><span>Estrategias reales para una carrera musical sostenible · Maestros de piano</span></div>
+    <div class="opt"><b>Escuela rusa del violín: ¿mito o realidad?</b><span>Análisis crítico de una tradición pedagógica · Christopher Magne</span></div>
+    <div class="opt"><b>Cómo crear tu proyecto musical con impacto social</b><span>Vivianne Asturizaga</span></div>
+    <div class="opt"><b>El instrumento como herramienta creativa</b><span>Reinventando la forma en que enseñamos y tocamos · Bernhard Scully</span></div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+  </div>
+
+  <div class="ev highlight">
+    <div class="time">14:30 – 16:00 y 16:30 – 18:00</div>
+    <h3>Ensayo de orquesta <span class="badge orq">Orquesta</span></h3>
+    <div class="who">Dirección: Mauricio Arancibia · Justo Gutiérrez · Liz Loayza</div>
+  </div>
+</section>
+
+<!-- ═══════════ MARTES 7 ═══════════ -->
+<section class="day" id="d7">
+  <h2>Martes 7 de julio</h2>
+
+  <div class="ev">
+    <div class="time">9:00 – 10:45 · Conferencia</div>
+    <h3>Salud física del músico: cuerpo en forma, mente en forma</h3>
+    <div class="who">Prácticas eficaces para prevenir lesiones y rendir mejor · Javian Brabham</div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+  </div>
+
+  <div class="ev bass">
+    <div class="time">9:30 – 10:15</div>
+    <h3>Clase magistral de contrabajo <span class="badge">Contrabajo</span></h3>
+    <div class="clash">Coincide con parte de la conferencia (9:00–10:45).</div>
+  </div>
+
+  <div class="ev bass">
+    <div class="time">10:45 – 11:30</div>
+    <h3>Música de cámara — cuarteto de contrabajos <span class="badge">Cuarteto</span></h3>
+    <div class="clash">Coincide con el final de la conferencia y el inicio de los talleres (11:00).</div>
+  </div>
+
+  <div class="ev">
+    <div class="time">11:00 – 12:45 · Talleres (elige uno)</div>
+    <div class="opt"><b>El arte del acompañamiento en canto lírico</b><span>Técnicas y empatía sensorial para potenciar el trabajo con cantantes · Isabel Pericón · Carolina Segales</span></div>
+    <div class="opt"><b>Improvisación – Parte 1</b><span>Primeros pasos para desarrollar un lenguaje musical propio · Mauricio Arancibia · Bernhard Scully</span></div>
+    <div class="opt"><b>Musicología 360°: entender la música desde todos sus ángulos</b><span>Historia, análisis, sociedad y práctica · Vivianne Asturizaga</span></div>
+    <div class="opt"><b>De la edición a la interpretación – herramientas para guitarristas</b><span>Análisis crítico de ediciones para guitarra · Sebastian Blumberg</span></div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+  </div>
+
+  <div class="ev highlight">
+    <div class="time">14:30 – 16:00 y 16:30 – 18:00</div>
+    <h3>Ensayo de orquesta <span class="badge orq">Orquesta</span></h3>
+  </div>
+</section>
+
+<!-- ═══════════ MIÉRCOLES 8 ═══════════ -->
+<section class="day" id="d8">
+  <h2>Miércoles 8 de julio</h2>
+
+  <div class="ev">
+    <div class="time">9:00 – 10:45 · Conferencia</div>
+    <h3>Pánico escénico: gestión del estrés y preparación</h3>
+    <div class="who">Vivianne Asturizaga · Isabel Pericón</div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+  </div>
+
+  <div class="ev bass">
+    <div class="time">9:30 – 10:15</div>
+    <h3>Clase magistral de contrabajo <span class="badge">Contrabajo</span></h3>
+    <div class="clash">Coincide con parte de la conferencia (9:00–10:45).</div>
+  </div>
+
+  <div class="ev bass">
+    <div class="time">11:45 – 12:15</div>
+    <h3>Música de cámara — cuarteto de contrabajos <span class="badge">Cuarteto</span></h3>
+    <div class="clash">Coincide con parte de los talleres (11:00–12:45).</div>
+  </div>
+
+  <div class="ev">
+    <div class="time">11:00 – 12:45 · Talleres (elige uno)</div>
+    <div class="opt"><b>Enfoque Taubman y percepción musical al piano</b><span>Técnica corporal y escucha activa para liberar tu ejecución · Walter Aparicio · Isabel Pericón</span></div>
+    <div class="opt"><b>VocalFit: entrenamiento corporal para cantantes</b><span>Susana Palomeque</span></div>
+    <div class="opt"><b>Improvisación – Parte 2</b><span>Exploración más profunda del lenguaje improvisado · Mauricio Arancibia · Bernhard Scully</span></div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+  </div>
+
+  <div class="ev highlight">
+    <div class="time">14:30 – 16:00 y 16:30 – 18:00</div>
+    <h3>Ensayo de orquesta <span class="badge orq">Orquesta</span></h3>
+  </div>
+</section>
+
+<!-- ═══════════ JUEVES 9 ═══════════ -->
+<section class="day" id="d9">
+  <h2>Jueves 9 de julio</h2>
+
+  <div class="ev">
+    <div class="time">9:00 – 10:45 · Conferencia</div>
+    <h3>La identidad del músico individual y su rol en la sociedad</h3>
+    <div class="who">Carolina Segales</div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+  </div>
+
+  <div class="ev bass">
+    <div class="time">9:30 – 10:15</div>
+    <h3>Clase magistral de contrabajo <span class="badge">Contrabajo</span></h3>
+    <div class="clash">Coincide con parte de la conferencia (9:00–10:45).</div>
+  </div>
+
+  <div class="ev bass">
+    <div class="time">11:00 – 11:45</div>
+    <h3>Música de cámara — cuarteto de contrabajos <span class="badge">Cuarteto</span></h3>
+    <div class="clash">Coincide con parte de los talleres (11:00–12:45).</div>
+  </div>
+
+  <div class="ev">
+    <div class="time">11:00 – 12:45 · Talleres (elige uno)</div>
+    <div class="opt"><b>Foundation for Bolivian Artists</b><span>Oportunidades de formación y financiamiento para músicos bolivianos · Walter Aparicio</span></div>
+    <div class="opt"><b>Mantenimiento de cañas de oboe y fagot</b><span>Guía práctica para preparar y conservar tus cañas · Mezraq Ramli · Daniela Mercado</span></div>
+    <div class="opt"><b>La música del imperio, la voz del indígena</b><span>Poder, devoción y agencia indígena en la tradición barroca viviente boliviana · Liz Loayza</span></div>
+    <div class="opt"><b>Preparación de una audición</b><span>Cómo llegar listo física, mental y musicalmente al momento · Javian Brabham</span></div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+  </div>
+
+  <div class="ev highlight">
+    <div class="time">14:30 – 16:00 y 16:30 – 18:00</div>
+    <h3>Ensayo de orquesta <span class="badge orq">Orquesta</span></h3>
+  </div>
+
+  <div class="ev">
+    <div class="time">16:00 – 17:30 · Taller – Clase magistral</div>
+    <h3>György Kurtág — Játékok: la intensidad de lo breve</h3>
+    <div class="who">Maestro: Walter Aparicio</div>
+    <div class="desc">Una aproximación a la obra pianística de Kurtág desde adentro: su lenguaje, su concepción del tiempo y su radical brevedad.</div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+    <div class="clash">Se cruza con el segundo bloque del ensayo de orquesta (16:30–18:00).</div>
+  </div>
+</section>
+
+<!-- ═══════════ VIERNES 10 ═══════════ -->
+<section class="day" id="d10">
+  <h2>Viernes 10 de julio</h2>
+
+  <div class="ev">
+    <div class="time">9:00 – 10:45 · Conferencia</div>
+    <h3>El mundo de la orquesta: concursos, contratos y derechos</h3>
+    <div class="who">Maestros que trabajan actualmente en orquestas internacionales</div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+  </div>
+
+  <div class="ev bass">
+    <div class="time">9:30 – 10:15</div>
+    <h3>Clase magistral de contrabajo <span class="badge">Contrabajo</span></h3>
+    <div class="clash">Coincide con parte de la conferencia (9:00–10:45).</div>
+  </div>
+
+  <div class="ev bass">
+    <div class="time">12:15 – 13:00</div>
+    <h3>Música de cámara — cuarteto de contrabajos <span class="badge">Cuarteto</span></h3>
+    <div class="clash">Coincide con el final de los talleres (hasta 12:45).</div>
+  </div>
+
+  <div class="ev">
+    <div class="time">11:00 – 12:45 · Talleres (elige uno)</div>
+    <div class="opt"><b>Pedagogía en piano</b><span>Reflexiones y metodologías para enseñar con criterio · Carolina Segales · Walter Aparicio</span></div>
+    <div class="opt"><b>Claves de la interpretación histórica para músicos de hoy</b><span>Recursos prácticos de la música antigua aplicados al presente · Liz Loayza</span></div>
+    <div class="opt"><b>Herramientas prácticas frente al pánico escénico</b><span>Ejercicios de relajación y técnicas para actuar con confianza · Yves Bauer · Isabel Pericón</span></div>
+    <div class="opt"><b>Derechos de autor y dominio público</b><span>Derechos, licencias y cómo identificar contenido libre · Maestros de varios países</span></div>
+    <div class="place">📍 Conservatorio Plurinacional de Música</div>
+  </div>
+
+  <div class="ev highlight">
+    <div class="time">14:30 – 16:00 y 16:30 – 18:00</div>
+    <h3>Ensayo de orquesta <span class="badge orq">Orquesta</span></h3>
+    <div class="who">Último día de ensayos regulares</div>
+  </div>
+</section>
+
+<!-- ═══════════ SÁBADO 11 ═══════════ -->
+<section class="day" id="d11">
+  <h2>Sábado 11 de julio</h2>
+
+  <div class="ev highlight">
+    <div class="time">15:00</div>
+    <h3>Ensayo general <span class="badge orq">Orquesta</span></h3>
+  </div>
+
+  <div class="ev concert">
+    <div class="time">19:30</div>
+    <h3>🎉 CONCIERTO FINAL</h3>
+    <div class="who" style="margin-top:6px">Orquesta Sinfónica · Dirección: Mauricio Arancibia · Justo Gutiérrez · Liz Loayza</div>
+  </div>
+
+  <div class="program">
+    <h4>Programa del concierto</h4>
+    <ul>
+      <li>Danza y Toccata de las Bachianas Brasileiras N° 2 <span>Heitor Villa-Lobos</span></li>
+      <li>Water Music (extractos) <span>Georg Friedrich Händel</span></li>
+      <li>Le Bœuf sur le toit, Op. 58 <span>Darius Milhaud</span></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Conferencias, talleres y clases magistrales: Conservatorio Plurinacional de Música.<br>
+  Toca los botones de arriba para abrir tus partituras. La pestaña del día de hoy se selecciona sola.
+</footer>
+
+<script>
+  var tabs = document.querySelectorAll('.tab');
+  var days = document.querySelectorAll('.day');
+
+  function show(id){
+    days.forEach(function(d){ d.classList.toggle('visible', d.id === id); });
+    tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.day === id); });
+    window.scrollTo({top:0});
+  }
+
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ show(t.dataset.day); });
+  });
+
+  // Selección automática del día actual (6–11 de julio de 2026)
+  var now = new Date();
+  var d = now.getDate(), m = now.getMonth(), y = now.getFullYear();
+  var target = 'd6';
+  if (y === 2026 && m === 6 && d >= 6 && d <= 11) {
+    target = 'd' + d;
+    var todayTab = document.querySelector('[data-day="' + target + '"]');
+    if (todayTab) todayTab.classList.add('today');
+  } else if (y === 2026 && m === 6 && d > 11) {
+    target = 'd11';
+  }
+  show(target);
+</script>
+
+</body>
+</html>
